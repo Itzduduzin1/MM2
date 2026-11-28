@@ -33,7 +33,7 @@ function UI.Load(ESP, onClose)
 
     ESPTab:CreateKeybind({
         Name = "Tecla de ligar/desligar",
-        CurrentKeybind = "J",
+        CurrentKeybind = "E",
         HoldToInteract = false,
         Flag = "ToggleKey",
         Callback = function()

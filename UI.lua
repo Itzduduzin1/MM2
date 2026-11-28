@@ -1,6 +1,12 @@
 local UI = {}
 
 function UI.Load(ESP, GunGrab, onClose)
+    -- compatível com um main.lua antigo, que passava (ESP, onClose)
+    if type(GunGrab) ~= "table" then
+        onClose = onClose or GunGrab
+        GunGrab = nil
+    end
+
     local Rayfield = loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
     local Settings = ESP.Settings
 

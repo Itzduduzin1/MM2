@@ -1,0 +1,156 @@
+local Players = game:GetService("Players")
+
+local LocalPlayer = Players.LocalPlayer
+
+local GunGrab = {}
+
+GunGrab.Settings = {
+    Enabled = true,
+    DropName = "GunDrop",   -- nome do objeto a vigiar
+    ToolName = "Gun",       -- se já tiver essa tool, não pega
+    PickupTimeout = 1.5,    -- tempo máx. esperando o drop sumir
+    ReturnDelay = 0.1       -- espera antes de voltar
+}
+
+local running = false
+local busy = false
+local connections = {}
+
+local function getHRP()
+    local char = LocalPlayer.Character
+
+    return char and char:FindFirstChild("HumanoidRootPart")
+end
+
+local function hasGun(toolName)
+    local char = LocalPlayer.Character
+    local backpack = LocalPlayer:FindFirstChild("Backpack")
+
+    return (backpack ~= nil and backpack:FindFirstChild(toolName) ~= nil)
+        or (char ~= nil and char:FindFirstChild(toolName) ~= nil)
+end
+
+-- retorna o CFrame do drop e uma BasePart pra encostar
+local function getDropInfo(drop)
+    if drop:IsA("BasePart") then
+        return drop.CFrame, drop
+    end
+
+    if drop:IsA("Model") then
+        local part = drop.PrimaryPart or drop:FindFirstChildWhichIsA("BasePart", true)
+
+        return drop:GetPivot(), part
+    end
+
+    return nil, nil
+end
+
+local function touch(hrp, part)
+    if part and firetouchinterest then
+        firetouchinterest(hrp, part, 0)
+        task.wait()
+        firetouchinterest(hrp, part, 1)
+    end
+end
+
+function GunGrab:Grab(drop)
+    local settings = self.Settings
+
+    if not running or not settings.Enabled or busy then
+        return
+    end
+
+    if not drop or not drop.Parent or hasGun(settings.ToolName) then
+        return
+    end
+
+    local char = LocalPlayer.Character
+    local hrp = getHRP()
+    local humanoid = char and char:FindFirstChildOfClass("Humanoid")
+
+    if not hrp or not humanoid or humanoid.Health <= 0 then
+        return
+    end
+
+    local dropCFrame, dropPart = getDropInfo(drop)
+
+    if not dropCFrame then
+        return
+    end
+
+    busy = true
+
+    local oldCFrame = hrp.CFrame
+
+    -- teleporta até o drop
+    hrp.AssemblyLinearVelocity = Vector3.zero
+    hrp.CFrame = dropCFrame
+    touch(hrp, dropPart)
+
+    -- espera pegar (drop some) ou estourar o tempo
+    local startTime = os.clock()
+
+    while running and drop.Parent and (os.clock() - startTime) < settings.PickupTimeout do
+        local currentHRP = getHRP()
+
+        if currentHRP then
+            currentHRP.CFrame = dropCFrame
+            touch(currentHRP, dropPart)
+        end
+
+        task.wait(0.05)
+    end
+
+    task.wait(settings.ReturnDelay)
+
+    -- volta pro lugar antigo
+    local returnHRP = getHRP()
+
+    if returnHRP then
+        returnHRP.AssemblyLinearVelocity = Vector3.zero
+        returnHRP.CFrame = oldCFrame
+    end
+
+    busy = false
+end
+
+function GunGrab:Check(inst)
+    if inst.Name == self.Settings.DropName and (inst:IsA("Model") or inst:IsA("BasePart")) then
+        task.spawn(self.Grab, self, inst)
+    end
+end
+
+function GunGrab:SetEnabled(value)
+    self.Settings.Enabled = value == true
+end
+
+function GunGrab:Init()
+    if running then
+        return
+    end
+
+    running = true
+
+    -- observa tudo que aparece no workspace
+    table.insert(connections, workspace.DescendantAdded:Connect(function(inst)
+        self:Check(inst)
+    end))
+
+    -- se já existir um GunDrop quando o módulo iniciar
+    for _, inst in ipairs(workspace:GetDescendants()) do
+        self:Check(inst)
+    end
+end
+
+function GunGrab:Destroy()
+    running = false
+    self.Settings.Enabled = false
+
+    for _, connection in ipairs(connections) do
+        connection:Disconnect()
+    end
+
+    table.clear(connections)
+end
+
+return GunGrab

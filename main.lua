@@ -9,7 +9,9 @@ if env[ENV_KEY] then
 end
 
 local function fetch(name)
-    local ok, src = pcall(game.HttpGet, game, BASE .. name .. ".lua")
+    local url = BASE .. name .. ".lua?t=" .. os.time()
+
+    local ok, src = pcall(game.HttpGet, game, url)
     if not ok then
         warn("[RoleESP] falha ao baixar " .. name .. ": " .. tostring(src))
         return nil

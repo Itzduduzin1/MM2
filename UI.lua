@@ -5,14 +5,13 @@ function UI.Load(ESP, onClose)
     local Settings = ESP.Settings
 
     local Window = Rayfield:CreateWindow({
-        Name = "Role ESP",
-        LoadingTitle = "Role ESP",
-        LoadingSubtitle = "Assassin / Xerife / Innocent",
-        ToggleUIKeybind = Enum.KeyCode.RightControl, -- o padrão do Rayfield é K, que conflitaria com o ESP
-        ConfigurationSaving = { Enabled = false },
-        DisableRayfieldPrompts = true,
-        KeySystem = false
-    })
+    Name = "Role ESP",
+    LoadingTitle = "Role ESP",
+    LoadingSubtitle = "Assassin / Xerife / Innocent",
+    ConfigurationSaving = { Enabled = false },
+    DisableRayfieldPrompts = true,
+    KeySystem = false
+})
 
     local ESPTab = Window:CreateTab("ESP", 4483362458)
     local ColorsTab = Window:CreateTab("Cores", 4483362458)

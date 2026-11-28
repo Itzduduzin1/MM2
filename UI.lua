@@ -114,3 +114,47 @@ function UI.Load(ESP, onClose)
 
     addColor("ColorAssassin", "Assassin", Settings.Colors.Assassin, function(c)
         Settings.Colors.Assassin = c
+    end)
+
+    addColor("ColorXerife", "Xerife", Settings.Colors.Xerife, function(c)
+        Settings.Colors.Xerife = c
+    end)
+
+    addColor("ColorInnocent", "Innocent", Settings.Colors.Innocent, function(c)
+        Settings.Colors.Innocent = c
+    end)
+
+    addColor("ColorOutline", "Contorno", Settings.OutlineColor, function(c)
+        Settings.OutlineColor = c
+    end)
+
+    -- Config
+    ConfigTab:CreateSection("Script")
+
+    ConfigTab:CreateLabel("RightControl minimiza a janela.")
+
+    ConfigTab:CreateButton({
+        Name = "Fechar e remover tudo",
+        Callback = function()
+            if onClose then
+                onClose()
+            end
+        end
+    })
+
+    Rayfield:Notify({
+        Title = "Role ESP",
+        Content = "Carregado com sucesso.",
+        Duration = 4
+    })
+
+    return {
+        Destroy = function()
+            pcall(function()
+                Rayfield:Destroy()
+            end)
+        end
+    }
+end
+
+return UI

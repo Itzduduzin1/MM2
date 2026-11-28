@@ -3,7 +3,7 @@ local BASE = "https://raw.githubusercontent.com/Itzduduzin1/MM2/main/"
 local env = (getgenv and getgenv()) or _G
 local ENV_KEY = "__RoleESP"
 
--- remove a instância antiga (UI + ESP + GunGrab + loops)
+-- remove a instância antiga (UI + módulos + loops)
 if env[ENV_KEY] then
     pcall(env[ENV_KEY])
     env[ENV_KEY] = nil
@@ -36,12 +36,19 @@ local function fetch(name)
 end
 
 local ESP = fetch("ESP")
-local GunGrab = fetch("GunGrab") -- se falhar, o resto continua funcionando
 local UI = fetch("UI")
 
 if not ESP or not UI then
     return warn("[RoleESP] abortado, veja os avisos acima")
 end
+
+-- módulos opcionais: se algum falhar, o resto continua funcionando
+local GunGrab = fetch("GunGrab")
+local Extra = {
+    Aimbot = fetch("Aimbot"),
+    TAS = fetch("TAS"),
+    ChatLog = fetch("ChatLog")
+}
 
 local ui
 
@@ -60,6 +67,12 @@ local function destroy()
         end)
     end
 
+    for _, module in pairs(Extra) do
+        pcall(function()
+            module:Destroy()
+        end)
+    end
+
     env[ENV_KEY] = nil
 end
 
@@ -71,7 +84,11 @@ if GunGrab then
     GunGrab:Init()
 end
 
-local ok, result = pcall(UI.Load, ESP, GunGrab, destroy)
+for _, module in pairs(Extra) do
+    module:Init()
+end
+
+local ok, result = pcall(UI.Load, ESP, GunGrab, destroy, Extra)
 if not ok then
     warn("[RoleESP] erro na UI: " .. tostring(result))
 else

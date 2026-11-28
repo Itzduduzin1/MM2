@@ -3,18 +3,40 @@ local BASE = "https://raw.githubusercontent.com/Itzduduzin1/MM2/main/"
 local env = (getgenv and getgenv()) or _G
 local ENV_KEY = "__RoleESP"
 
--- remove a instância antiga (UI + loop + highlights)
 if env[ENV_KEY] then
     pcall(env[ENV_KEY])
     env[ENV_KEY] = nil
 end
 
-local function load(name)
-    return loadstring(game:HttpGet(BASE .. name .. ".lua"))()
+local function fetch(name)
+    local ok, src = pcall(game.HttpGet, game, BASE .. name .. ".lua")
+    if not ok then
+        warn("[RoleESP] falha ao baixar " .. name .. ": " .. tostring(src))
+        return nil
+    end
+
+    local fn, err = loadstring(src)
+    if not fn then
+        warn("[RoleESP] erro de sintaxe/404 em " .. name .. ": " .. tostring(err))
+        warn("[RoleESP] início do conteúdo: " .. tostring(src):sub(1, 80))
+        return nil
+    end
+
+    local ok2, result = pcall(fn)
+    if not ok2 then
+        warn("[RoleESP] erro ao executar " .. name .. ": " .. tostring(result))
+        return nil
+    end
+
+    return result
 end
 
-local ESP = load("ESP")
-local UI = load("UI")
+local ESP = fetch("ESP")
+local UI = fetch("UI")
+
+if not ESP or not UI then
+    return warn("[RoleESP] abortado, veja os avisos acima")
+end
 
 local ui
 
@@ -22,7 +44,6 @@ local function destroy()
     if ui then
         ui.Destroy()
     end
-
     ESP:Destroy()
     env[ENV_KEY] = nil
 end
@@ -30,4 +51,11 @@ end
 env[ENV_KEY] = destroy
 
 ESP:Init()
-ui = UI.Load(ESP, destroy)
+
+local ok, result = pcall(UI.Load, ESP, destroy)
+if not ok then
+    warn("[RoleESP] erro na UI: " .. tostring(result))
+else
+    ui = result
+    print("[RoleESP] UI carregada")
+end

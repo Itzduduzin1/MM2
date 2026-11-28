@@ -1,42 +1,8 @@
-local BASE = "https://raw.githubusercontent.com/Itzduduzin1/MM2/main/"
-
 local UI = {}
 
-local function fetchModule(name)
-    local ok, src = pcall(game.HttpGet, game, BASE .. name .. ".lua?t=" .. os.time())
-
-    if not ok then
-        warn("[RoleESP] falha ao baixar " .. name .. ": " .. tostring(src))
-        return nil
-    end
-
-    local fn, err = loadstring(src)
-
-    if not fn then
-        warn("[RoleESP] erro de sintaxe/404 em " .. name .. ": " .. tostring(err))
-        return nil
-    end
-
-    local ok2, result = pcall(fn)
-
-    if not ok2 then
-        warn("[RoleESP] erro ao executar " .. name .. ": " .. tostring(result))
-        return nil
-    end
-
-    return result
-end
-
-function UI.Load(ESP, onClose)
+function UI.Load(ESP, GunGrab, onClose)
     local Rayfield = loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
     local Settings = ESP.Settings
-
-    -- módulo do GunDrop (se falhar, o resto da UI continua funcionando)
-    local GunGrab = fetchModule("GunGrab")
-
-    if GunGrab then
-        GunGrab:Init()
-    end
 
     -- sem ToggleUIKeybind: o Rayfield usa o padrão (K) pra esconder a janela
     local Window = Rayfield:CreateWindow({
@@ -246,12 +212,6 @@ function UI.Load(ESP, onClose)
 
     return {
         Destroy = function()
-            if GunGrab then
-                pcall(function()
-                    GunGrab:Destroy()
-                end)
-            end
-
             pcall(function()
                 Rayfield:Destroy()
             end)

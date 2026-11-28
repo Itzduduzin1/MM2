@@ -1,91 +1,92 @@
 local UI = {}
 
+local REPO = "https://raw.githubusercontent.com/deividcomsono/Obsidian/main/"
+
 function UI.Load(ESP, onClose)
-    local Fluent = loadstring(game:HttpGet("https://github.com/dawid-scripts/Fluent/releases/latest/download/main.lua"))()
+    local Library = loadstring(game:HttpGet(REPO .. "Library.lua"))()
     local Settings = ESP.Settings
 
-    local Window = Fluent:CreateWindow({
+    Library.ToggleKeybind = Enum.KeyCode.RightControl
+
+    local Window = Library:CreateWindow({
         Title = "Role ESP",
-        SubTitle = "Assassin / Xerife / Innocent",
-        TabWidth = 160,
-        Size = UDim2.fromOffset(580, 460),
-        Acrylic = false,
-        Theme = "Dark",
-        MinimizeKey = Enum.KeyCode.RightControl
+        Footer = "Assassin / Xerife / Innocent",
+        Center = true,
+        AutoShow = true
     })
 
     local Tabs = {
-        ESP = Window:AddTab({ Title = "ESP", Icon = "eye" }),
-        Colors = Window:AddTab({ Title = "Cores", Icon = "palette" }),
-        Misc = Window:AddTab({ Title = "Config", Icon = "settings" })
+        ESP = Window:AddTab("ESP", "eye"),
+        Colors = Window:AddTab("Cores", "palette"),
+        Config = Window:AddTab("Config", "settings")
     }
 
     -- ESP
-    local EnableToggle = Tabs.ESP:AddToggle("ESPEnabled", {
-        Title = "Ativar ESP",
-        Default = Settings.Enabled
-    })
+    local General = Tabs.ESP:AddLeftGroupbox("Geral")
 
-    EnableToggle:OnChanged(function(value)
-        ESP:SetEnabled(value)
-    end)
-
-    local InnocentToggle = Tabs.ESP:AddToggle("ShowInnocent", {
-        Title = "Mostrar Innocents",
-        Default = Settings.ShowInnocent
-    })
-
-    InnocentToggle:OnChanged(function(value)
-        Settings.ShowInnocent = value
-        ESP:Refresh()
-    end)
-
-    Tabs.ESP:AddKeybind("ToggleKey", {
-        Title = "Tecla de ligar/desligar",
-        Mode = "Toggle",
-        Default = "K",
-        Callback = function()
-            EnableToggle:SetValue(not EnableToggle.Value)
+    local EnableToggle = General:AddToggle("ESPEnabled", {
+        Text = "Ativar ESP",
+        Default = Settings.Enabled,
+        Callback = function(value)
+            ESP:SetEnabled(value)
         end
     })
 
-    local FillSlider = Tabs.ESP:AddSlider("FillTransparency", {
-        Title = "Transparência do preenchimento",
+    -- a tecla K liga/desliga o toggle acima
+    EnableToggle:AddKeyPicker("ToggleKey", {
+        Default = "K",
+        Mode = "Toggle",
+        Text = "Ligar/desligar ESP",
+        NoUI = false
+    })
+
+    General:AddToggle("ShowInnocent", {
+        Text = "Mostrar Innocents",
+        Default = Settings.ShowInnocent,
+        Callback = function(value)
+            Settings.ShowInnocent = value
+            ESP:Refresh()
+        end
+    })
+
+    local Look = Tabs.ESP:AddRightGroupbox("Aparência")
+
+    Look:AddSlider("FillTransparency", {
+        Text = "Transparência do preenchimento",
         Default = Settings.FillTransparency,
         Min = 0,
         Max = 1,
-        Rounding = 2
+        Rounding = 2,
+        Callback = function(value)
+            Settings.FillTransparency = value
+            ESP:Refresh()
+        end
     })
 
-    FillSlider:OnChanged(function(value)
-        Settings.FillTransparency = value
-        ESP:Refresh()
-    end)
-
-    local OutlineSlider = Tabs.ESP:AddSlider("OutlineTransparency", {
-        Title = "Transparência do contorno",
+    Look:AddSlider("OutlineTransparency", {
+        Text = "Transparência do contorno",
         Default = Settings.OutlineTransparency,
         Min = 0,
         Max = 1,
-        Rounding = 2
+        Rounding = 2,
+        Callback = function(value)
+            Settings.OutlineTransparency = value
+            ESP:Refresh()
+        end
     })
 
-    OutlineSlider:OnChanged(function(value)
-        Settings.OutlineTransparency = value
-        ESP:Refresh()
-    end)
-
     -- Cores
-    local function addColor(id, title, default, onChange)
-        local picker = Tabs.Colors:AddColorpicker(id, {
-            Title = title,
-            Default = default
-        })
+    local ColorBox = Tabs.Colors:AddLeftGroupbox("Cores dos roles")
 
-        picker:OnChanged(function()
-            onChange(picker.Value)
-            ESP:Refresh()
-        end)
+    local function addColor(id, text, default, onChange)
+        ColorBox:AddLabel(text):AddColorPicker(id, {
+            Default = default,
+            Title = text,
+            Callback = function(color)
+                onChange(color)
+                ESP:Refresh()
+            end
+        })
     end
 
     addColor("ColorAssassin", "Assassin", Settings.Colors.Assassin, function(c)
@@ -105,33 +106,29 @@ function UI.Load(ESP, onClose)
     end)
 
     -- Config
-    Tabs.Misc:AddParagraph({
-        Title = "Dica",
-        Content = "Aperte RightControl para minimizar a janela."
-    })
+    local Misc = Tabs.Config:AddLeftGroupbox("Script")
 
-    Tabs.Misc:AddButton({
-        Title = "Fechar e remover tudo",
-        Description = "Apaga a UI, o loop e todos os highlights",
-        Callback = function()
+    Misc:AddLabel("RightControl minimiza a janela.")
+
+    Misc:AddButton({
+        Text = "Fechar e remover tudo",
+        Func = function()
             if onClose then
                 onClose()
             end
         end
     })
 
-    Window:SelectTab(1)
-
-    Fluent:Notify({
+    Library:Notify({
         Title = "Role ESP",
-        Content = "Carregado com sucesso.",
-        Duration = 4
+        Description = "Carregado com sucesso.",
+        Time = 4
     })
 
     return {
         Destroy = function()
             pcall(function()
-                Fluent:Destroy()
+                Library:Unload()
             end)
         end
     }

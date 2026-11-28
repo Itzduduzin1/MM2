@@ -8,6 +8,7 @@ GunGrab.Settings = {
     Enabled = true,
     DropName = "GunDrop",   -- nome do objeto a vigiar
     ToolName = "Gun",       -- se já tiver essa tool, não pega
+    AliveAttribute = "Alive", -- atributo do player que precisa ser true
     PickupTimeout = 1.5,    -- tempo máx. esperando o drop sumir
     ReturnDelay = 0.1       -- espera antes de voltar
 }
@@ -20,6 +21,10 @@ local function getHRP()
     local char = LocalPlayer.Character
 
     return char and char:FindFirstChild("HumanoidRootPart")
+end
+
+local function isAlive(attributeName)
+    return LocalPlayer:GetAttribute(attributeName) == true
 end
 
 local function hasGun(toolName)
@@ -64,6 +69,11 @@ function GunGrab:Grab(drop)
         return
     end
 
+    -- só pega se estiver vivo (atributo Alive = true)
+    if not isAlive(settings.AliveAttribute) then
+        return
+    end
+
     local char = LocalPlayer.Character
     local hrp = getHRP()
     local humanoid = char and char:FindFirstChildOfClass("Humanoid")
@@ -89,8 +99,15 @@ function GunGrab:Grab(drop)
 
     -- espera pegar (drop some) ou estourar o tempo
     local startTime = os.clock()
+    local stillAlive = true
 
     while running and drop.Parent and (os.clock() - startTime) < settings.PickupTimeout do
+        -- se morreu no meio do processo, cancela
+        if not isAlive(settings.AliveAttribute) then
+            stillAlive = false
+            break
+        end
+
         local currentHRP = getHRP()
 
         if currentHRP then
@@ -101,14 +118,16 @@ function GunGrab:Grab(drop)
         task.wait(0.05)
     end
 
-    task.wait(settings.ReturnDelay)
+    if stillAlive and isAlive(settings.AliveAttribute) then
+        task.wait(settings.ReturnDelay)
 
-    -- volta pro lugar antigo
-    local returnHRP = getHRP()
+        -- volta pro lugar antigo
+        local returnHRP = getHRP()
 
-    if returnHRP then
-        returnHRP.AssemblyLinearVelocity = Vector3.zero
-        returnHRP.CFrame = oldCFrame
+        if returnHRP then
+            returnHRP.AssemblyLinearVelocity = Vector3.zero
+            returnHRP.CFrame = oldCFrame
+        end
     end
 
     busy = false

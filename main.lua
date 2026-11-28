@@ -36,6 +36,7 @@ local function fetch(name)
 end
 
 local ESP = fetch("ESP")
+local GunGrab = fetch("GunGrab") -- se falhar, o resto continua funcionando
 local UI = fetch("UI")
 
 if not ESP or not UI then
@@ -53,6 +54,12 @@ local function destroy()
         ESP:Destroy()
     end)
 
+    if GunGrab then
+        pcall(function()
+            GunGrab:Destroy()
+        end)
+    end
+
     env[ENV_KEY] = nil
 end
 
@@ -60,7 +67,11 @@ env[ENV_KEY] = destroy
 
 ESP:Init()
 
-local ok, result = pcall(UI.Load, ESP, destroy)
+if GunGrab then
+    GunGrab:Init()
+end
+
+local ok, result = pcall(UI.Load, ESP, GunGrab, destroy)
 if not ok then
     warn("[RoleESP] erro na UI: " .. tostring(result))
 else

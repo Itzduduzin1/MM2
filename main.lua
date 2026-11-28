@@ -3,12 +3,14 @@ local BASE = "https://raw.githubusercontent.com/Itzduduzin1/MM2/main/"
 local env = (getgenv and getgenv()) or _G
 local ENV_KEY = "__RoleESP"
 
+-- remove a instância antiga (UI + loop + highlights)
 if env[ENV_KEY] then
     pcall(env[ENV_KEY])
     env[ENV_KEY] = nil
 end
 
 local function fetch(name)
+    -- ?t= evita o cache do GitHub raw
     local url = BASE .. name .. ".lua?t=" .. os.time()
 
     local ok, src = pcall(game.HttpGet, game, url)
@@ -46,6 +48,7 @@ local function destroy()
     if ui then
         ui.Destroy()
     end
+
     ESP:Destroy()
     env[ENV_KEY] = nil
 end

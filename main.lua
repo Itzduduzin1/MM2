@@ -3,7 +3,7 @@ local BASE = "https://raw.githubusercontent.com/Itzduduzin1/MM2/main/"
 local env = (getgenv and getgenv()) or _G
 local ENV_KEY = "__RoleESP"
 
--- remove a instância antiga (UI + loop + highlights)
+-- remove a instância antiga (UI + ESP + GunGrab + loops)
 if env[ENV_KEY] then
     pcall(env[ENV_KEY])
     env[ENV_KEY] = nil
@@ -46,10 +46,13 @@ local ui
 
 local function destroy()
     if ui then
-        ui.Destroy()
+        pcall(ui.Destroy)
     end
 
-    ESP:Destroy()
+    pcall(function()
+        ESP:Destroy()
+    end)
+
     env[ENV_KEY] = nil
 end
 

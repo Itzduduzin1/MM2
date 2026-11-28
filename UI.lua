@@ -163,7 +163,7 @@ function UI.Load(ESP, GunGrab, onClose)
 
         GunTab:CreateKeybind({
             Name = "Tecla de ligar/desligar",
-            CurrentKeybind = "H",
+            CurrentKeybind = "F",
             HoldToInteract = false,
             Flag = "GunGrabKey",
             Callback = function()

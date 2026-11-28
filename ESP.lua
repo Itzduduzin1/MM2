@@ -16,6 +16,7 @@ ESP.Settings = {
     Enabled = true,
     ShowInnocent = true,
     ShowNames = true,
+    ShowRole = true,
     UseDisplayName = true,
     FillTransparency = 0.5,
     OutlineTransparency = 0,
@@ -30,6 +31,15 @@ ESP.Settings = {
 local running = false
 local connections = {}
 
+local function removeNameTag(char)
+    local head = char and char:FindFirstChild("Head")
+    local tag = head and head:FindFirstChild(NAMETAG_NAME)
+
+    if tag then
+        tag:Destroy()
+    end
+end
+
 local function removeHighlight(char)
     if not char then
         return
@@ -41,21 +51,7 @@ local function removeHighlight(char)
         highlight:Destroy()
     end
 
-    local head = char:FindFirstChild("Head")
-    local tag = head and head:FindFirstChild(NAMETAG_NAME)
-
-    if tag then
-        tag:Destroy()
-    end
-end
-
-local function removeNameTag(char)
-    local head = char and char:FindFirstChild("Head")
-    local tag = head and head:FindFirstChild(NAMETAG_NAME)
-
-    if tag then
-        tag:Destroy()
-    end
+    removeNameTag(char)
 end
 
 local function hasTool(player, toolName)
@@ -116,7 +112,12 @@ function ESP:ApplyNameTag(player, char, role)
     if label then
         local name = settings.UseDisplayName and player.DisplayName or player.Name
 
-        label.Text = name .. "\n[" .. role .. "]"
+        if settings.ShowRole then
+            label.Text = name .. "\n[" .. role .. "]"
+        else
+            label.Text = name
+        end
+
         label.TextColor3 = settings.Colors[role]
     end
 end

@@ -22,9 +22,9 @@ ESP.Settings = {
     OutlineTransparency = 0,
     OutlineColor = Color3.fromRGB(255, 255, 255),
     Colors = {
-        Assassin = Color3.fromRGB(255, 60, 60),
-        Xerife = Color3.fromRGB(60, 140, 255),
-        Innocent = Color3.fromRGB(60, 255, 120)
+        Assassin = Color3.fromRGB(255, 0, 0),
+        Xerife = Color3.fromRGB(0, 0, 255),
+        Innocent = Color3.fromRGB(0, 255, 0)
     }
 }
 

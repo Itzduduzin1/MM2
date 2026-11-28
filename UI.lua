@@ -8,7 +8,7 @@ function UI.Load(ESP, onClose)
         Name = "Role ESP",
         LoadingTitle = "Role ESP",
         LoadingSubtitle = "Assassin / Xerife / Innocent",
-        ToggleUIKeybind = "RightControl", -- o padrão do Rayfield é K, que conflitaria com o ESP
+        ToggleUIKeybind = Enum.KeyCode.RightControl, -- o padrão do Rayfield é K, que conflitaria com o ESP
         ConfigurationSaving = { Enabled = false },
         DisableRayfieldPrompts = true,
         KeySystem = false

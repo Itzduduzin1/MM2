@@ -4,14 +4,15 @@ function UI.Load(ESP, onClose)
     local Rayfield = loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
     local Settings = ESP.Settings
 
+    -- sem ToggleUIKeybind: o Rayfield usa o padrão (K) pra esconder a janela
     local Window = Rayfield:CreateWindow({
-    Name = "Role ESP",
-    LoadingTitle = "Role ESP",
-    LoadingSubtitle = "Assassin / Xerife / Innocent",
-    ConfigurationSaving = { Enabled = false },
-    DisableRayfieldPrompts = true,
-    KeySystem = false
-})
+        Name = "Role ESP",
+        LoadingTitle = "Role ESP",
+        LoadingSubtitle = "Assassin / Xerife / Innocent",
+        ConfigurationSaving = { Enabled = false },
+        DisableRayfieldPrompts = true,
+        KeySystem = false
+    })
 
     local ESPTab = Window:CreateTab("ESP", 4483362458)
     local ColorsTab = Window:CreateTab("Cores", 4483362458)
@@ -32,7 +33,7 @@ function UI.Load(ESP, onClose)
 
     ESPTab:CreateKeybind({
         Name = "Tecla de ligar/desligar",
-        CurrentKeybind = "K",
+        CurrentKeybind = "J",
         HoldToInteract = false,
         Flag = "ToggleKey",
         Callback = function()
@@ -56,6 +57,16 @@ function UI.Load(ESP, onClose)
         Flag = "ShowNames",
         Callback = function(value)
             Settings.ShowNames = value
+            ESP:Refresh()
+        end
+    })
+
+    ESPTab:CreateToggle({
+        Name = "Mostrar role embaixo do nome",
+        CurrentValue = Settings.ShowRole,
+        Flag = "ShowRole",
+        Callback = function(value)
+            Settings.ShowRole = value
             ESP:Refresh()
         end
     })
@@ -130,7 +141,7 @@ function UI.Load(ESP, onClose)
     -- Config
     ConfigTab:CreateSection("Script")
 
-    ConfigTab:CreateLabel("RightControl minimiza a janela.")
+    ConfigTab:CreateLabel("K minimiza a janela. J liga/desliga o ESP.")
 
     ConfigTab:CreateButton({
         Name = "Fechar e remover tudo",

@@ -40,7 +40,7 @@ function UI.Load(ESP, GunGrab, onClose)
 
     ESPTab:CreateKeybind({
         Name = "Tecla de ligar/desligar",
-        CurrentKeybind = "J",
+        CurrentKeybind = "R",
         HoldToInteract = false,
         Flag = "ToggleKey",
         Callback = function()
@@ -193,13 +193,13 @@ function UI.Load(ESP, GunGrab, onClose)
             end
         })
     else
-        GunTab:CreateLabel("GunGrab.lua não carregou, veja o console (F9).")
+        GunTab:CreateLabel("GunGrab.lua não carregou, vea o console (F9).")
     end
 
     -- Config
     ConfigTab:CreateSection("Script")
 
-    ConfigTab:CreateLabel("K minimiza a janela. J: ESP. H: GunDrop.")
+    ConfigTab:CreateLabel("K minimiza a anela. : ESP. H: GunDrop.")
 
     ConfigTab:CreateButton({
         Name = "Fechar e remover tudo",

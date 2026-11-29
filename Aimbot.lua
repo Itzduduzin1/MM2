@@ -19,13 +19,12 @@ Aimbot.Parts = {
 
 Aimbot.Settings = {
     Enabled = false,
-    Active = false,                          -- alterna ao apertar a tecla
-    Key = Enum.UserInputType.G,   -- KeyCode ou UserInputType
+    Active = false,          -- alterna com Aimbot:Toggle() (a tecla fica na UI)
     FOV = 300,
-    Intensity = 0.8,                         -- 0 a 1
+    Intensity = 0.8,         -- 0 a 1
     TargetPart = "Head",
-    ViewMode = "3ª Pessoa",                  -- "1ª Pessoa" ou "3ª Pessoa"
-    FilterMode = "Todos",                    -- Todos / Equipe Inimiga / Equipe Específica / Jogador Específico
+    ViewMode = "3ª Pessoa",  -- "1ª Pessoa" ou "3ª Pessoa"
+    FilterMode = "Todos",    -- Todos / Equipe Inimiga / Equipe Específica / Jogador Específico
     SpecificName = "Todos"
 }
 
@@ -137,6 +136,15 @@ function Aimbot:Step()
     end
 end
 
+-- liga/desliga a mira (chamado pela tecla da UI)
+function Aimbot:Toggle()
+    if not self.Settings.Enabled then
+        return
+    end
+
+    self.Settings.Active = not self.Settings.Active
+end
+
 function Aimbot:SetEnabled(value)
     self.Settings.Enabled = value == true
 
@@ -158,19 +166,6 @@ function Aimbot:Init()
 
     table.insert(connections, RunService.RenderStepped:Connect(function()
         self:Step()
-    end))
-
-    -- um clique na tecla liga/desliga a mira
-    table.insert(connections, UserInputService.InputBegan:Connect(function(input, processed)
-        if processed then
-            return
-        end
-
-        local key = self.Settings.Key
-
-        if input.KeyCode == key or input.UserInputType == key then
-            self.Settings.Active = not self.Settings.Active
-        end
     end))
 end
 

@@ -1,5 +1,16 @@
 local UI = {}
 
+local GEN2_URL = "https://sirius.menu/gen2"
+
+-- no dropdown de seleção única, o valor pode vir como texto ou como tabela
+local function firstValue(value)
+    if type(value) == "table" then
+        return value[1]
+    end
+
+    return value
+end
+
 function UI.Load(ESP, GunGrab, onClose, Extra)
     -- compatível com um main.lua antigo, que passava (ESP, onClose)
     if type(GunGrab) ~= "table" then
@@ -9,109 +20,113 @@ function UI.Load(ESP, GunGrab, onClose, Extra)
 
     Extra = Extra or {}
 
-    local Rayfield = loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
+    local Rayfield = loadstring(game:HttpGet(GEN2_URL))()
     local Settings = ESP.Settings
 
-    -- sem ToggleUIKeybind: o Rayfield usa o padrão (K) pra esconder a janela
     local Window = Rayfield:CreateWindow({
-        Name = "Role ESP",
-        LoadingTitle = "Role ESP",
-        LoadingSubtitle = "Assassin / Xerife / Innocent",
-        ConfigurationSaving = { Enabled = false },
-        DisableRayfieldPrompts = true,
-        KeySystem = false
+        name = "Role ESP",
+        subtitle = "Assassin / Xerife / Innocent",
+        sidebarLayout = true,
+        theme = "Amethyst",
+        -- auto save e auto load: salva a cada mudança e carrega ao abrir
+        configuration = {
+            autoSave = true,
+            autoLoad = true,
+            fileName = "RoleESP"
+        }
     })
 
-    local ESPTab = Window:CreateTab("ESP", 4483362458)
-    local ColorsTab = Window:CreateTab("Cores", 4483362458)
-    local GunTab = Window:CreateTab("Gun", 4483362458)
+    local ESPTab = Window:CreateTab({ name = "ESP" })
+    local ColorsTab = Window:CreateTab({ name = "Cores" })
+    local GunTab = Window:CreateTab({ name = "Gun" })
 
     ---------------------------------------------------------------------
     -- ESP
     ---------------------------------------------------------------------
-    ESPTab:CreateSection("Geral")
+    ESPTab:CreateSection({ name = "Geral" })
 
-    local EnableToggle
-    EnableToggle = ESPTab:CreateToggle({
-        Name = "Ativar ESP",
-        CurrentValue = Settings.Enabled,
-        Flag = "ESPEnabled",
-        Callback = function(value)
+    local EnableToggle = ESPTab:CreateToggle({
+        name = "Ativar ESP",
+        flag = "ESPEnabled",
+        value = Settings.Enabled,
+        callback = function(value)
             ESP:SetEnabled(value)
         end
     })
 
     ESPTab:CreateKeybind({
-        Name = "Tecla de ligar/desligar",
-        CurrentKeybind = "J",
-        HoldToInteract = false,
-        Flag = "ToggleKey",
-        Callback = function()
-            EnableToggle:Set(not Settings.Enabled)
+        name = "Tecla de ligar/desligar",
+        flag = "ESPKey",
+        value = Enum.KeyCode.J,
+        callback = function()
+            local newValue = not Settings.Enabled
+
+            ESP:SetEnabled(newValue)
+            EnableToggle:Set(newValue)
         end
     })
 
     ESPTab:CreateToggle({
-        Name = "Mostrar Innocents",
-        CurrentValue = Settings.ShowInnocent,
-        Flag = "ShowInnocent",
-        Callback = function(value)
+        name = "Mostrar Innocents",
+        flag = "ShowInnocent",
+        value = Settings.ShowInnocent,
+        callback = function(value)
             Settings.ShowInnocent = value
             ESP:Refresh()
         end
     })
 
     ESPTab:CreateToggle({
-        Name = "Mostrar nomes",
-        CurrentValue = Settings.ShowNames,
-        Flag = "ShowNames",
-        Callback = function(value)
+        name = "Mostrar nomes",
+        flag = "ShowNames",
+        value = Settings.ShowNames,
+        callback = function(value)
             Settings.ShowNames = value
             ESP:Refresh()
         end
     })
 
     ESPTab:CreateToggle({
-        Name = "Mostrar role embaixo do nome",
-        CurrentValue = Settings.ShowRole,
-        Flag = "ShowRole",
-        Callback = function(value)
+        name = "Mostrar role embaixo do nome",
+        flag = "ShowRole",
+        value = Settings.ShowRole,
+        callback = function(value)
             Settings.ShowRole = value
             ESP:Refresh()
         end
     })
 
     ESPTab:CreateToggle({
-        Name = "Usar Display Name",
-        CurrentValue = Settings.UseDisplayName,
-        Flag = "UseDisplayName",
-        Callback = function(value)
+        name = "Usar Display Name",
+        flag = "UseDisplayName",
+        value = Settings.UseDisplayName,
+        callback = function(value)
             Settings.UseDisplayName = value
             ESP:Refresh()
         end
     })
 
-    ESPTab:CreateSection("Aparência")
+    ESPTab:CreateSection({ name = "Aparência" })
 
     ESPTab:CreateSlider({
-        Name = "Transparência do preenchimento",
-        Range = { 0, 1 },
-        Increment = 0.05,
-        CurrentValue = Settings.FillTransparency,
-        Flag = "FillTransparency",
-        Callback = function(value)
+        name = "Transparência do preenchimento",
+        flag = "FillTransparency",
+        range = { 0, 1 },
+        increment = 0.05,
+        value = Settings.FillTransparency,
+        callback = function(value)
             Settings.FillTransparency = value
             ESP:Refresh()
         end
     })
 
     ESPTab:CreateSlider({
-        Name = "Transparência do contorno",
-        Range = { 0, 1 },
-        Increment = 0.05,
-        CurrentValue = Settings.OutlineTransparency,
-        Flag = "OutlineTransparency",
-        Callback = function(value)
+        name = "Transparência do contorno",
+        flag = "OutlineTransparency",
+        range = { 0, 1 },
+        increment = 0.05,
+        value = Settings.OutlineTransparency,
+        callback = function(value)
             Settings.OutlineTransparency = value
             ESP:Refresh()
         end
@@ -120,14 +135,14 @@ function UI.Load(ESP, GunGrab, onClose, Extra)
     ---------------------------------------------------------------------
     -- Cores
     ---------------------------------------------------------------------
-    ColorsTab:CreateSection("Cores dos roles")
+    ColorsTab:CreateSection({ name = "Cores dos roles" })
 
     local function addColor(flag, name, default, onChange)
         ColorsTab:CreateColorPicker({
-            Name = name,
-            Color = default,
-            Flag = flag,
-            Callback = function(color)
+            name = name,
+            flag = flag,
+            color = default,
+            callback = function(color)
                 onChange(color)
                 ESP:Refresh()
             end
@@ -153,102 +168,108 @@ function UI.Load(ESP, GunGrab, onClose, Extra)
     ---------------------------------------------------------------------
     -- Gun
     ---------------------------------------------------------------------
-    GunTab:CreateSection("GunDrop")
+    GunTab:CreateSection({ name = "GunDrop" })
 
     if GunGrab then
         local GS = GunGrab.Settings
 
-        local GunToggle
-        GunToggle = GunTab:CreateToggle({
-            Name = "Pegar GunDrop automaticamente",
-            CurrentValue = GS.Enabled,
-            Flag = "GunGrabEnabled",
-            Callback = function(value)
+        local GunToggle = GunTab:CreateToggle({
+            name = "Pegar GunDrop automaticamente",
+            flag = "GunGrabEnabled",
+            value = GS.Enabled,
+            callback = function(value)
                 GunGrab:SetEnabled(value)
             end
         })
 
         GunTab:CreateKeybind({
-            Name = "Tecla de ligar/desligar",
-            CurrentKeybind = "H",
-            HoldToInteract = false,
-            Flag = "GunGrabKey",
-            Callback = function()
-                GunToggle:Set(not GS.Enabled)
+            name = "Tecla de ligar/desligar",
+            flag = "GunGrabKey",
+            value = Enum.KeyCode.H,
+            callback = function()
+                local newValue = not GS.Enabled
+
+                GunGrab:SetEnabled(newValue)
+                GunToggle:Set(newValue)
             end
         })
 
         GunTab:CreateSlider({
-            Name = "Tempo máximo esperando pegar (s)",
-            Range = { 0.5, 5 },
-            Increment = 0.25,
-            CurrentValue = GS.PickupTimeout,
-            Flag = "GunPickupTimeout",
-            Callback = function(value)
+            name = "Tempo máximo esperando pegar",
+            flag = "GunPickupTimeout",
+            range = { 0.5, 5 },
+            increment = 0.25,
+            suffix = "s",
+            value = GS.PickupTimeout,
+            callback = function(value)
                 GS.PickupTimeout = value
             end
         })
 
         GunTab:CreateSlider({
-            Name = "Espera antes de voltar (s)",
-            Range = { 0, 1 },
-            Increment = 0.05,
-            CurrentValue = GS.ReturnDelay,
-            Flag = "GunReturnDelay",
-            Callback = function(value)
+            name = "Espera antes de voltar",
+            flag = "GunReturnDelay",
+            range = { 0, 1 },
+            increment = 0.05,
+            suffix = "s",
+            value = GS.ReturnDelay,
+            callback = function(value)
                 GS.ReturnDelay = value
             end
         })
     else
-        GunTab:CreateLabel("GunGrab.lua não carregou, veja o console (F9).")
+        GunTab:CreateText({
+            name = "GunGrab",
+            text = "GunGrab.lua não carregou, veja o console (F9)."
+        })
     end
 
     ---------------------------------------------------------------------
     -- Aimbot
     ---------------------------------------------------------------------
     if Extra.Aimbot then
-        local AimTab = Window:CreateTab("Aimbot", 4483362458)
+        local AimTab = Window:CreateTab({ name = "Aimbot" })
         local AS = Extra.Aimbot.Settings
 
-        AimTab:CreateSection("Mira")
+        AimTab:CreateSection({ name = "Mira" })
 
         AimTab:CreateToggle({
-            Name = "Ativar Aimbot",
-            CurrentValue = AS.Enabled,
-            Flag = "AimEnabled",
-            Callback = function(value)
+            name = "Ativar Aimbot",
+            flag = "AimEnabled",
+            value = AS.Enabled,
+            callback = function(value)
                 Extra.Aimbot:SetEnabled(value)
             end
         })
 
         AimTab:CreateKeybind({
-            Name = "Tecla (um clique liga/desliga a mira)",
-            CurrentKeybind = "E",
-            HoldToInteract = false,
-            Flag = "AimKey",
-            Callback = function()
-                AS.Active = AS.Enabled and not AS.Active
+            name = "Tecla (um clique liga/desliga a mira)",
+            flag = "AimKey",
+            value = Enum.KeyCode.E,
+            callback = function()
+                Extra.Aimbot:Toggle()
             end
         })
 
         AimTab:CreateSlider({
-            Name = "Intensidade (%)",
-            Range = { 0, 100 },
-            Increment = 5,
-            CurrentValue = AS.Intensity * 100,
-            Flag = "AimIntensity",
-            Callback = function(value)
+            name = "Intensidade",
+            flag = "AimIntensity",
+            range = { 0, 100 },
+            increment = 5,
+            suffix = "%",
+            value = AS.Intensity * 100,
+            callback = function(value)
                 AS.Intensity = value / 100
             end
         })
 
         AimTab:CreateSlider({
-            Name = "FOV",
-            Range = { 50, 800 },
-            Increment = 10,
-            CurrentValue = AS.FOV,
-            Flag = "AimFOV",
-            Callback = function(value)
+            name = "FOV",
+            flag = "AimFOV",
+            range = { 50, 800 },
+            increment = 10,
+            value = AS.FOV,
+            callback = function(value)
                 AS.FOV = value
             end
         })
@@ -262,94 +283,42 @@ function UI.Load(ESP, GunGrab, onClose, Extra)
         table.sort(partNames)
 
         AimTab:CreateDropdown({
-            Name = "Alvo corporal",
-            Options = partNames,
-            CurrentOption = { "Cabeça" },
-            MultipleOptions = false,
-            Flag = "AimPart",
-            Callback = function(option)
-                Extra.Aimbot:SetTargetPart(option[1])
+            name = "Alvo corporal",
+            flag = "AimPart",
+            options = partNames,
+            value = "Cabeça",
+            callback = function(value)
+                Extra.Aimbot:SetTargetPart(firstValue(value))
             end
         })
 
         AimTab:CreateDropdown({
-            Name = "Filtro",
-            Options = { "Todos", "Equipe Inimiga", "Equipe Específica", "Jogador Específico" },
-            CurrentOption = { "Todos" },
-            MultipleOptions = false,
-            Flag = "AimFilter",
-            Callback = function(option)
-                AS.FilterMode = option[1]
+            name = "Filtro",
+            flag = "AimFilter",
+            options = { "Todos", "Equipe Inimiga", "Equipe Específica", "Jogador Específico" },
+            value = "Todos",
+            callback = function(value)
+                AS.FilterMode = firstValue(value)
             end
         })
 
         AimTab:CreateInput({
-            Name = "Nome do jogador ou da equipe",
-            PlaceholderText = "usado nos filtros específicos",
-            RemoveTextAfterFocusLost = false,
-            Callback = function(text)
+            name = "Nome do jogador ou da equipe",
+            flag = "AimSpecificName",
+            placeholder = "usado nos filtros específicos",
+            value = "",
+            callback = function(text)
                 AS.SpecificName = text
             end
         })
 
         AimTab:CreateDropdown({
-            Name = "Modo de visão",
-            Options = { "1ª Pessoa", "3ª Pessoa" },
-            CurrentOption = { "3ª Pessoa" },
-            MultipleOptions = false,
-            Flag = "AimView",
-            Callback = function(option)
-                AS.ViewMode = option[1]
-            end
-        })
-    end
-
-    ---------------------------------------------------------------------
-    -- Parkour (TAS)
-    ---------------------------------------------------------------------
-    if Extra.TAS then
-        local TasTab = Window:CreateTab("Parkour", 4483362458)
-        local TS = Extra.TAS.Settings
-
-        TasTab:CreateSection("Fila de TAS")
-
-        local statusLabel = TasTab:CreateLabel("Status: selecione os arquivos")
-
-        TS.OnStatus = function(text)
-            pcall(function()
-                statusLabel:Set("Status: " .. text)
-            end)
-        end
-
-        local fileDropdown = TasTab:CreateDropdown({
-            Name = "Arquivos .tas",
-            Options = Extra.TAS:ListFiles(),
-            CurrentOption = {},
-            MultipleOptions = true,
-            Flag = "TasFiles",
-            Callback = function(options)
-                Extra.TAS:SetSelected(options)
-            end
-        })
-
-        TasTab:CreateButton({
-            Name = "Atualizar lista",
-            Callback = function()
-                fileDropdown:Refresh(Extra.TAS:ListFiles())
-            end
-        })
-
-        TasTab:CreateButton({
-            Name = "Preparar e iniciar TAS",
-            Callback = function()
-                Extra.TAS:Play()
-            end
-        })
-
-        TasTab:CreateButton({
-            Name = "Parar / limpar",
-            Callback = function()
-                Extra.TAS:Stop()
+            name = "Modo de visão",
+            flag = "AimView",
+            options = { "1ª Pessoa", "3ª Pessoa" },
+            value = "3ª Pessoa",
+            callback = function(value)
+                AS.ViewMode = firstValue(value)
             end
         })
     end
@@ -358,47 +327,60 @@ function UI.Load(ESP, GunGrab, onClose, Extra)
     -- Chat
     ---------------------------------------------------------------------
     if Extra.ChatLog then
-        local ChatTab = Window:CreateTab("Chat", 4483362458)
+        local ChatTab = Window:CreateTab({ name = "Chat" })
 
-        ChatTab:CreateSection("Histórico de mensagens")
+        ChatTab:CreateSection({ name = "Histórico de mensagens" })
 
-        for _, text in ipairs(Extra.ChatLog.Messages) do
-            ChatTab:CreateLabel(text)
-        end
+        -- o console rola sozinho e guarda só as últimas mensagens
+        local chatConsole = ChatTab:CreateConsole({
+            name = "Chat",
+            text = table.concat(Extra.ChatLog.Messages, "\n"),
+            height = 320,
+            follow = true,
+            maxLines = 100,
+            forgetState = true
+        })
 
         Extra.ChatLog.Settings.OnMessage = function(text)
-            ChatTab:CreateLabel(text)
+            pcall(function()
+                chatConsole:Append(text)
+            end)
         end
     end
 
     ---------------------------------------------------------------------
     -- Config
     ---------------------------------------------------------------------
-    local ConfigTab = Window:CreateTab("Config", 4483362458)
+    local ConfigTab = Window:CreateTab({ name = "Config" })
 
-    ConfigTab:CreateSection("Script")
+    ConfigTab:CreateSection({ name = "Script" })
 
-    ConfigTab:CreateLabel("K minimiza a janela. J: ESP. H: GunDrop. E: Aimbot.")
+    ConfigTab:CreateText({
+        name = "Atalhos",
+        text = "K esconde a janela (dá pra trocar na engrenagem). J: ESP. H: GunDrop. E: Aimbot. As configurações são salvas e carregadas sozinhas."
+    })
 
     ConfigTab:CreateButton({
-        Name = "Fechar e remover tudo",
-        Callback = function()
+        name = "Fechar e remover tudo",
+        callback = function()
             if onClose then
                 onClose()
             end
         end
     })
 
-    Rayfield:Notify({
-        Title = "Role ESP",
-        Content = "Carregado com sucesso.",
-        Duration = 4
-    })
+    pcall(function()
+        Window:Notify({
+            title = "Role ESP",
+            content = "Carregado com sucesso.",
+            duration = 4
+        })
+    end)
 
     return {
         Destroy = function()
             pcall(function()
-                Rayfield:Destroy()
+                Window:Unload()
             end)
         end
     }

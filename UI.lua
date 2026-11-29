@@ -24,8 +24,8 @@ function UI.Load(ESP, GunGrab, onClose, Extra)
     local Settings = ESP.Settings
 
     local Window = Rayfield:CreateWindow({
-        name = "Role ESP",
-        subtitle = "Assassin / Xerife / Innocent",
+        name = "Zenith Hub",
+        subtitle = "Murder Mystery 2",
         sidebarLayout = true,
         theme = "Amethyst",
         -- auto save e auto load: salva a cada mudança e carrega ao abrir

@@ -46,7 +46,6 @@ end
 local GunGrab = fetch("GunGrab")
 local Extra = {
     Aimbot = fetch("Aimbot"),
-    TAS = fetch("TAS"),
     ChatLog = fetch("ChatLog")
 }
 

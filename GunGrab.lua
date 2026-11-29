@@ -6,11 +6,12 @@ local GunGrab = {}
 
 GunGrab.Settings = {
     Enabled = true,
-    DropName = "GunDrop",   -- nome do objeto a vigiar
-    ToolName = "Gun",       -- se já tiver essa tool, não pega
+    DropName = "GunDrop",     -- nome do objeto a vigiar
+    ToolName = "Gun",         -- se já tiver essa tool, não pega
+    KnifeName = "Knife",      -- se tiver essa tool (Backpack ou Character), não teleporta
     AliveAttribute = "Alive", -- atributo do player que precisa ser true
-    PickupTimeout = 1.5,    -- tempo máx. esperando o drop sumir
-    ReturnDelay = 0.1       -- espera antes de voltar
+    PickupTimeout = 1.5,      -- tempo máx. esperando o drop sumir
+    ReturnDelay = 0.1         -- espera antes de voltar
 }
 
 local running = false
@@ -27,7 +28,8 @@ local function isAlive(attributeName)
     return LocalPlayer:GetAttribute(attributeName) == true
 end
 
-local function hasGun(toolName)
+-- procura a tool no Backpack e no Character
+local function hasTool(toolName)
     local char = LocalPlayer.Character
     local backpack = LocalPlayer:FindFirstChild("Backpack")
 
@@ -65,12 +67,22 @@ function GunGrab:Grab(drop)
         return
     end
 
-    if not drop or not drop.Parent or hasGun(settings.ToolName) then
+    if not drop or not drop.Parent then
         return
     end
 
-    -- só pega se estiver vivo (atributo Alive = true)
+    -- só teleporta se estiver vivo (atributo Alive = true)
     if not isAlive(settings.AliveAttribute) then
+        return
+    end
+
+    -- não teleporta se tiver a Knife (Backpack ou Character)
+    if hasTool(settings.KnifeName) then
+        return
+    end
+
+    -- se já tem a Gun, não precisa pegar (apague este bloco pra ignorar a Gun)
+    if hasTool(settings.ToolName) then
         return
     end
 
